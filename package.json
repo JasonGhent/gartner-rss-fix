@@ -1,0 +1,13 @@
+{
+  "name": "gartner-rss-fix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clean RSS 2.0 mirror of the Gartner newsroom feed, published via GitHub Pages",
+  "scripts": {
+    "build": "node src/build.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0"
+  }
+}

@@ -1,0 +1,49 @@
+name: Build & publish Gartner RSS
+
+# Every 4h; 05:00 UTC ~ 01:00 America/New_York (shifts +/-1h with US DST).
+on:
+  schedule:
+    - cron: "0 1,5,9,13,17,21 * * *"
+  workflow_dispatch: {}
+
+# Needed to publish to GitHub Pages from Actions.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: python3 -m pip install --quiet curl_cffi
+      # Build the feed first so the Gartner fetch result is observable even if
+      # the Pages steps below fail (e.g. Pages not enabled).
+      - name: Build feed
+        env:
+          FEED_SELF_URL: https://jasonghent.github.io/gartner-rss-fix/gartner.xml
+        run: node src/build.mjs
+      - uses: actions/configure-pages@v5
+        id: pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
